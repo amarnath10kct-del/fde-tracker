@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BarChart } from '../components/BarChart';
 import { DayEditor } from '../components/DayEditor';
 import { Heatmap } from '../components/Heatmap';
@@ -16,6 +16,7 @@ import {
   verifiedDays,
   weeksTicked,
 } from '../lib/stats';
+import { supabase } from '../lib/supabase';
 
 function GithubSettings() {
   const { settings, github, saveRepo, syncGithub } = useTracker();
@@ -77,6 +78,92 @@ function GithubSettings() {
           </button>
         </div>
       )}
+    </section>
+  );
+}
+
+/** Private link that a KWGT home-screen widget reads (api/widget.ts). */
+function WidgetSettings() {
+  const [token, setToken] = useState<string | null | undefined>(undefined); // undefined = loading
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    void supabase
+      .from('settings')
+      .select('widget_token')
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (error) {
+          setMsg({
+            ok: false,
+            text: /widget_token/.test(error.message) ? 'Run supabase/migrations/004_widget.sql in Supabase first.' : error.message,
+          });
+          setToken(null);
+        } else setToken((data?.widget_token as string | null) ?? null);
+      });
+  }, []);
+
+  const link = token ? `${location.origin}/api/widget?token=${token}` : '';
+
+  async function create() {
+    if (token && !confirm('Make a new link? The old link stops working, so update it in KWGT too.')) return;
+    setBusy(true);
+    setMsg(null);
+    const { data } = await supabase.auth.getSession();
+    const userId = data.session?.user.id;
+    const next = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, '');
+    const { error } = userId
+      ? await supabase.from('settings').upsert({ user_id: userId, widget_token: next }, { onConflict: 'user_id' })
+      : { error: { message: 'Not signed in.' } };
+    if (error) setMsg({ ok: false, text: /widget_token/.test(error.message) ? 'Run supabase/migrations/004_widget.sql in Supabase first.' : error.message });
+    else {
+      setToken(next);
+      setMsg({ ok: true, text: 'Link ready. Copy it into KWGT.' });
+    }
+    setBusy(false);
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setMsg({ ok: true, text: 'Copied.' });
+    } catch {
+      setMsg({ ok: false, text: 'Copy failed. Long-press the link to copy it.' });
+    }
+  }
+
+  return (
+    <section id="widget" className="rounded-2xl bg-card p-4">
+      <h2 className="text-sm font-semibold">Home-screen widget</h2>
+      <p className="mt-1 text-xs leading-snug text-mute">
+        A private link with your FDE streak, LeetCode streak and progress as JSON, for a KWGT widget. Keep it secret: anyone
+        with the link can see these numbers (nothing else).
+      </p>
+      {link && (
+        <p className="mt-3 select-all break-all rounded-xl bg-card2 p-3 font-mono text-[11px] leading-snug">{link}</p>
+      )}
+      <div className="mt-3 flex gap-2">
+        {link && (
+          <>
+            <button type="button" onClick={() => void copy()} className="h-11 flex-1 rounded-xl bg-accent px-3 font-semibold text-on-accent">
+              Copy link
+            </button>
+            <a href={link} target="_blank" rel="noreferrer" className="flex h-11 items-center rounded-xl bg-card2 px-3 font-semibold text-ink">
+              Test
+            </a>
+          </>
+        )}
+        <button
+          type="button"
+          disabled={busy || token === undefined}
+          onClick={() => void create()}
+          className={`h-11 rounded-xl px-3 font-semibold disabled:opacity-40 ${link ? 'bg-card2 text-ink' : 'flex-1 bg-accent text-on-accent'}`}
+        >
+          {busy ? '…' : link ? 'New link' : 'Create widget link'}
+        </button>
+      </div>
+      {msg && <p className={`mt-2 text-sm ${msg.ok ? 'text-accent' : 'text-bad'}`}>{msg.text}</p>}
     </section>
   );
 }
@@ -164,6 +251,8 @@ export function Stats({ email, onSignOut }: { email: string; onSignOut: () => vo
       </section>
 
       <GithubSettings />
+
+      <WidgetSettings />
 
       <div className="flex items-center justify-between px-1 pt-2 text-xs text-mute">
         <span className="truncate">Signed in as {email}</span>

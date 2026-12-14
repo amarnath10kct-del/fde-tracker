@@ -76,6 +76,28 @@ LeetCode only exposes your **last 20 accepted solutions**, so open the app at le
 The check runs through `api/leetcode.ts` (a Vercel function, since LeetCode blocks browser calls);
 `npm run dev` serves the same function locally.
 
+## Home-screen widget (Android, KWGT)
+Chrome can't add widgets for a web app, so the widget is built in [KWGT](https://play.google.com/store/apps/details?id=org.kustom.widget),
+which reads a private JSON link from this app.
+
+1. Run `supabase/migrations/004_widget.sql` in the Supabase SQL editor (once).
+2. In the app: **Stats → Home-screen widget → Create widget link**, then **Copy link**. Keep it secret.
+   **New link** replaces it (the old one stops working).
+3. On the phone: long-press the home screen → Widgets → KWGT → pick a size → tap it → create an empty widget.
+4. Add a **Text** item and set its text (tap the formula editor) to, for example:
+   ```
+   🔥 $wg("PASTE_LINK", json, .fde_streak)$  FDE · $wg("PASTE_LINK", json, .fde_pct)$%
+   ⚡ $wg("PASTE_LINK", json, .leet_streak)$  LeetCode · today $wg("PASTE_LINK", json, .leet_today)$
+   ```
+5. Save. KWGT refreshes the link on its own schedule (Settings → Update frequency).
+
+Fields: `day`, `week`, `fde_streak`, `fde_best`, `fde_done`, `fde_total`, `fde_pct`, `fde_today` (✓/–),
+`leet_streak`, `leet_solved`, `leet_total`, `leet_today` (✓ or `1/2`), `alert` (e.g. "Don't skip 2 days!"), `updated`.
+
+The function (`api/widget.ts`) also checks GitHub and LeetCode live, so the numbers are right even if you haven't
+opened the app today. Days follow `Asia/Kolkata`; set a `WIDGET_TZ` env var in Vercel for another timezone.
+Results are cached for 5 minutes.
+
 ## Changing the plan
 Edit the spreadsheet, then:
 ```bash

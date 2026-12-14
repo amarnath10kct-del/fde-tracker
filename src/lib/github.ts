@@ -1,4 +1,4 @@
-import { START_DATE, TOTAL_DAYS, rawDayNumber } from './dates';
+import { START_DATE, TOTAL_DAYS, rawDayNumber } from './dates.js';
 
 export type Commit = { sha: string; date: string; url: string; message: string };
 export type DayCommits = { count: number; latestUrl: string; latestMessage: string; latestDate: string };

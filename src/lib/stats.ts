@@ -1,4 +1,4 @@
-import { TOTAL_DAYS, TOTAL_WEEKS, weekDays } from './dates';
+import { TOTAL_DAYS, TOTAL_WEEKS, weekDays } from './dates.js';
 import type { DayLogMap, WeekLogMap } from './types';
 
 export const isDone = (logs: DayLogMap, day: number): boolean => logs[day]?.done === true;

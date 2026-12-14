@@ -66,7 +66,7 @@ async function questions(slugs: string[]): Promise<Map<string, LeetProblemInfo>>
   return out;
 }
 
-async function userData(username: string): Promise<LeetResponse> {
+export async function userData(username: string): Promise<LeetResponse> {
   const data = await gql<{
     matchedUser: { submitStatsGlobal: { acSubmissionNum: { difficulty: string; count: number }[] } } | null;
     recentAcSubmissionList: { title: string; titleSlug: string; timestamp: string }[] | null;

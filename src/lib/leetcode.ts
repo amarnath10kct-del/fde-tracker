@@ -1,5 +1,5 @@
 import type { LeetResponse } from '../../api/leetcode';
-import { TOTAL_DAYS, dayToDate, weekDays, weekOf } from './dates';
+import { TOTAL_DAYS, dayToDate, weekDays, weekOf } from './dates.js';
 
 export type { LeetResponse };
 
