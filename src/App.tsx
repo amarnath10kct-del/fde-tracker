@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { IconInfo } from './components/Icons';
 import { RulesSheet } from './components/RulesSheet';
+import { StreakCelebration, type StreakWatch } from './components/StreakCelebration';
 import { TabBar } from './components/TabBar';
 import { TrackerProvider, useTracker } from './hooks/useTracker';
-import { todayDayNumber } from './lib/dates';
-import { pendingDays } from './lib/stats';
+import { TOTAL_DAYS, rawDayNumber, todayDayNumber } from './lib/dates';
+import { dayResults, leetStreak, localDateKey } from './lib/leetcode';
+import { currentStreak, isDone, pendingDays } from './lib/stats';
 import { supabase, supabaseConfigured } from './lib/supabase';
 import type { Tab } from './lib/types';
-import { LeetcodeProvider } from './hooks/useLeetcode';
+import { LeetcodeProvider, useLeetcode } from './hooks/useLeetcode';
 import { CatchUp } from './pages/CatchUp';
 import { LeetCode } from './pages/LeetCode';
 import { Login } from './pages/Login';
@@ -38,6 +40,29 @@ function SaveBadge() {
       </button>
     );
   return null;
+}
+
+/** Watches both streaks and celebrates the first time each one goes up today. */
+function Celebrations() {
+  const { loading, dayLogs } = useTracker();
+  const lc = useLeetcode();
+  const today = todayDayNumber();
+  const todayKey = localDateKey(new Date());
+  const results = useMemo(() => dayResults(lc.plan, lc.solves, todayKey), [lc.plan, lc.solves, todayKey]);
+  const raw = rawDayNumber();
+  if (loading || raw < 1 || raw > TOTAL_DAYS) return null;
+
+  const watch: StreakWatch[] = [
+    { key: 'fde', label: 'day FDE streak', streak: currentStreak(dayLogs, today), todayDone: isDone(dayLogs, today) },
+  ];
+  if (!lc.loading && !lc.error && results.length)
+    watch.push({
+      key: 'leetcode',
+      label: 'day LeetCode streak',
+      streak: leetStreak(results, today),
+      todayDone: results[today - 1]?.status === 'ontime',
+    });
+  return <StreakCelebration watch={watch} />;
 }
 
 function Shell({ email }: { email: string }) {
@@ -113,6 +138,7 @@ function Shell({ email }: { email: string }) {
       <main className="px-4 pb-28 pt-2">{page}</main>
       <TabBar tab={tab} onChange={go} badge={loading ? 0 : pendingDays(dayLogs, todayDayNumber()).length} />
       {rules && <RulesSheet onClose={() => setRules(false)} />}
+      {!error && <Celebrations />}
     </div>
   );
 }

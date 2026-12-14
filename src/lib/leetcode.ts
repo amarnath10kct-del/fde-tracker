@@ -115,6 +115,17 @@ export function leetStreak(results: DayResult[], today: number): number {
   return n;
 }
 
+/** Longest run of on-time days anywhere in the plan. */
+export function longestLeetStreak(results: DayResult[]): number {
+  let best = 0;
+  let run = 0;
+  for (const r of results) {
+    run = r.status === 'ontime' ? run + 1 : 0;
+    best = Math.max(best, run);
+  }
+  return best;
+}
+
 /** Solved problems that are not anywhere in the plan. */
 export function extraSlugs(plan: LeetPlan[], solves: Solves): string[] {
   const planned = new Set(plan.flatMap((p) => p.slugs));

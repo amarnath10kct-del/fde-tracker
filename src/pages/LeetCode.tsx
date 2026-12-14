@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BarChart } from '../components/BarChart';
-import { IconCheck, IconChevron, IconFlame } from '../components/Icons';
+import { IconCheck, IconChevron } from '../components/Icons';
+import { StreakCard } from '../components/StreakCard';
 import { ProgressBar } from '../components/ProgressBar';
 import { useLeetcode } from '../hooks/useLeetcode';
 import { useTracker } from '../hooks/useTracker';
@@ -11,6 +12,7 @@ import {
   extraSlugs,
   isDue,
   leetStreak,
+  longestLeetStreak,
   localDateKey,
   missedItems,
   nextUp,
@@ -243,13 +245,24 @@ export function LeetCode() {
             )}
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-card px-3 py-1.5 text-sm font-semibold" title="LeetCode streak">
-          <IconFlame className={`h-4 w-4 ${streak > 0 ? 'text-warn' : 'text-mute'}`} />
-          {streak}
-        </div>
       </div>
 
       {!settings.leetcode_username && <SetupCard />}
+
+      {tr && (
+        <StreakCard
+          label="LeetCode streak"
+          streak={streak}
+          best={longestLeetStreak(results)}
+          today={today}
+          todayDone={tr.status === 'ontime'}
+          stateOf={(d) => {
+            const s = results[d - 1]?.status;
+            return s === 'ontime' ? 'done' : s === 'caughtup' ? 'late' : s === 'missed' ? 'missed' : d === today ? 'today' : 'none';
+          }}
+          unit={tp?.is_revision ? 're-solves' : 'problems'}
+        />
+      )}
 
       {/* Tonight's problems */}
       {tp && tr && (

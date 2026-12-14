@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DayEditor } from '../components/DayEditor';
-import { IconCheck, IconChevron, IconFlame } from '../components/Icons';
+import { IconCheck, IconChevron } from '../components/Icons';
+import { StreakCard } from '../components/StreakCard';
 import { emptyWeek, useTracker } from '../hooks/useTracker';
 import {
   TOTAL_DAYS,
@@ -14,7 +15,7 @@ import {
   weekDays,
   weekOf,
 } from '../lib/dates';
-import { currentStreak, isDone, missedYesterday, pendingDays } from '../lib/stats';
+import { currentStreak, isDone, longestStreak, missedYesterday, pendingDays } from '../lib/stats';
 import type { Tab } from '../lib/types';
 import { useLeetcode } from '../hooks/useLeetcode';
 import { dayResults, isDue, localDateKey } from '../lib/leetcode';
@@ -102,14 +103,17 @@ export function Today({ goTo }: { goTo: (t: Tab) => void }) {
             Week {week} · Month {monthOf(sel)}: {month?.focus}
           </p>
         </div>
-        <div
-          className="flex items-center gap-1 rounded-full bg-card px-3 py-1.5 text-sm font-semibold"
-          title="Current streak (days in a row)"
-        >
-          <IconFlame className={`h-4 w-4 ${streak > 0 ? 'text-warn' : 'text-mute'}`} />
-          {streak}
-        </div>
       </div>
+
+      <StreakCard
+        label="FDE streak"
+        streak={streak}
+        best={longestStreak(dayLogs)}
+        today={today}
+        todayDone={isDone(dayLogs, today)}
+        stateOf={(d) => (isDone(dayLogs, d) ? 'done' : d < today ? 'missed' : 'today')}
+        unit="task"
+      />
 
       {raw < 1 && <Banner tone="info">The roadmap starts on {formatDay(1, LONG)}. Get your setup ready!</Banner>}
       {raw > TOTAL_DAYS && <Banner tone="info">All 24 weeks are behind you. Keep applying and keep shipping.</Banner>}

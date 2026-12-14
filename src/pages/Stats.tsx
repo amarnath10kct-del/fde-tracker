@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLeetcode } from '../hooks/useLeetcode';
+import { dayResults, localDateKey, longestLeetStreak } from '../lib/leetcode';
+import { MILESTONES } from '../lib/streaks';
 import { BarChart } from '../components/BarChart';
 import { DayEditor } from '../components/DayEditor';
 import { Heatmap } from '../components/Heatmap';
@@ -168,6 +171,41 @@ function WidgetSettings() {
   );
 }
 
+/** Milestone badges, earned by the best streak ever reached. */
+function Badges({ rows }: { rows: { label: string; best: number }[] }) {
+  return (
+    <section className="rounded-2xl bg-card p-4">
+      <h2 className="text-sm font-semibold">Badges</h2>
+      <p className="mt-1 text-xs text-mute">Earned by your best streak. Once earned, they stay.</p>
+      {rows.map((r) => (
+        <div key={r.label} className="mt-3">
+          <p className="mb-1.5 text-xs font-medium">
+            {r.label} · <span className="text-mute">best {r.best} {r.best === 1 ? 'day' : 'days'}</span>
+          </p>
+          <ul className="grid grid-cols-7 gap-1.5">
+            {MILESTONES.map((m) => {
+              const got = r.best >= m.days;
+              return (
+                <li
+                  key={m.days}
+                  title={`${m.name}: ${m.days}-day streak${got ? '' : ' (locked)'}`}
+                  aria-label={`${m.name}, ${m.days} days, ${got ? 'earned' : 'locked'}`}
+                  className={`flex flex-col items-center rounded-xl py-2 ${got ? 'bg-warn/15' : 'bg-card2'}`}
+                >
+                  <span className={`text-xl ${got ? '' : 'opacity-30 grayscale'}`} aria-hidden>
+                    {m.icon}
+                  </span>
+                  <span className={`text-[10px] tabular-nums ${got ? 'font-semibold' : 'text-mute'}`}>{m.days}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-2xl bg-card p-3">
@@ -180,7 +218,13 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
 
 export function Stats({ email, onSignOut }: { email: string; onSignOut: () => void }) {
   const { months, days, dayLogs, weekLogs } = useTracker();
+  const lc = useLeetcode();
   const today = todayDayNumber();
+  const todayKey = localDateKey(new Date());
+  const lcBest = useMemo(
+    () => longestLeetStreak(dayResults(lc.plan, lc.solves, todayKey)),
+    [lc.plan, lc.solves, todayKey],
+  );
   const [sel, setSel] = useState<number | null>(null);
 
   const done = daysDone(dayLogs);
@@ -210,6 +254,13 @@ export function Stats({ email, onSignOut }: { email: string; onSignOut: () => vo
         <Tile label="Best" value={String(longestStreak(dayLogs))} sub="longest streak" />
         <Tile label="Verified" value={String(verifiedDays(dayLogs))} sub="via GitHub" />
       </div>
+
+      <Badges
+        rows={[
+          { label: 'FDE', best: longestStreak(dayLogs) },
+          { label: 'LeetCode', best: lcBest },
+        ]}
+      />
 
       <section className="rounded-2xl bg-card p-4">
         <h2 className="mb-3 text-sm font-semibold">Monthly goals</h2>
