@@ -35,7 +35,6 @@ export type Widget = {
   leet_today: string; // "1/2", "✓" when complete
   alert: string;
   updated: string; // "21:30"
-  text: string; // ready-made widget text, all of the above in 2-3 lines
 };
 
 export function buildWidget(data: WidgetData, live: WidgetLive = {}, now: Date = new Date()): Widget {
@@ -73,7 +72,7 @@ export function buildWidget(data: WidgetData, live: WidgetLive = {}, now: Date =
   if (started && !fdeToday && missedYesterday(logs, today)) alert = "Don't skip 2 days!";
   else if (started && (!fdeToday || !lcTodayDone)) alert = !fdeToday && !lcTodayDone ? 'Task + LeetCode left' : !fdeToday ? 'Task left today' : 'LeetCode left today';
 
-  const w: Omit<Widget, 'text'> = {
+  return {
     day: today,
     week: weekOf(today),
     fde_streak: currentStreak(logs, today),
@@ -89,10 +88,4 @@ export function buildWidget(data: WidgetData, live: WidgetLive = {}, now: Date =
     alert,
     updated: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
   };
-  const lines = [
-    `🔥 ${w.fde_streak} FDE streak · Day ${w.day} ${w.fde_today} · ${w.fde_pct}%`,
-    `⚡ ${w.leet_streak} LeetCode streak · today ${w.leet_today} · ${w.leet_solved}/${w.leet_total}`,
-  ];
-  if (alert) lines.push(`⚠ ${alert}`);
-  return { ...w, text: lines.join('\n') };
 }
