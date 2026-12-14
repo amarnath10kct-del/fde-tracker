@@ -52,6 +52,7 @@ describe('buildWidget', () => {
       leet_today: '0/1',
       alert: 'Task + LeetCode left',
       updated: '21:30',
+      text: '🔥 2 FDE streak · Day 3 – · 1%\n⚡ 2 LeetCode streak · today 0/1 · 3/4\n⚠ Task + LeetCode left',
     });
   });
 

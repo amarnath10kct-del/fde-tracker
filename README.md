@@ -84,15 +84,15 @@ which reads a private JSON link from this app.
 2. In the app: **Stats → Home-screen widget → Create widget link**, then **Copy link**. Keep it secret.
    **New link** replaces it (the old one stops working).
 3. On the phone: long-press the home screen → Widgets → KWGT → pick a size → tap it → create an empty widget.
-4. Add a **Text** item and set its text (tap the formula editor) to, for example:
+4. Add a **Text** item and set its text (tap the formula editor) to the ready-made `text` field:
    ```
-   🔥 $wg("PASTE_LINK", json, .fde_streak)$  FDE · $wg("PASTE_LINK", json, .fde_pct)$%
-   ⚡ $wg("PASTE_LINK", json, .leet_streak)$  LeetCode · today $wg("PASTE_LINK", json, .leet_today)$
+   $wg("PASTE_LINK", json, ".text")$
    ```
+   Or build your own from single fields. The field name must be in quotes: `$wg("PASTE_LINK", json, ".fde_streak")$`.
 5. Save. KWGT refreshes the link on its own schedule (Settings → Update frequency).
 
 Fields: `day`, `week`, `fde_streak`, `fde_best`, `fde_done`, `fde_total`, `fde_pct`, `fde_today` (✓/–),
-`leet_streak`, `leet_solved`, `leet_total`, `leet_today` (✓ or `1/2`), `alert` (e.g. "Don't skip 2 days!"), `updated`.
+`leet_streak`, `leet_solved`, `leet_total`, `leet_today` (✓ or `1/2`), `alert` (e.g. "Don't skip 2 days!"), `updated`, `text` (all of it in 2-3 lines).
 
 The function (`api/widget.ts`) also checks GitHub and LeetCode live, so the numbers are right even if you haven't
 opened the app today. Days follow `Asia/Kolkata`; set a `WIDGET_TZ` env var in Vercel for another timezone.
