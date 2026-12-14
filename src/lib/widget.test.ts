@@ -69,6 +69,28 @@ describe('buildWidget', () => {
     expect(w.leet_today).toBe('0/2');
   });
 
+  it('describes the streak card: dots, message and next badge', () => {
+    const w = buildWidget(
+      {
+        ...base,
+        days: [{ day: 1, done: true }],
+        solves: [
+          { slug: 'a', solved_on: dayKey(1) },
+          { slug: 'b', solved_on: dayKey(1) },
+          { slug: 'c', solved_on: dayKey(3) }, // day 2's problem, solved late
+        ],
+      },
+      {},
+      at(3),
+    );
+    expect(w.fde_dots).toBe('· · · · 🔥 ✕ ○');
+    expect(w.fde_msg).toBe("Finish today's task to start a streak.");
+    expect(w.fde_next).toBe('Next: 🌱 Spark · 3 to go');
+    expect(w.leet_dots).toBe('· · · · 🔥 ✓ ○');
+    expect(w.leet_best).toBe(1);
+    expect(w.leet_msg).toBe("Finish today's problems to start a streak.");
+  });
+
   it('warns after a missed day', () => {
     const w = buildWidget({ ...base, days: [{ day: 1, done: true }] }, {}, at(3));
     expect(w.alert).toBe("Don't skip 2 days!");
